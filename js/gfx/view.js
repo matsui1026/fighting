@@ -43,27 +43,27 @@ class Strands { // every ribbon, tail and lock of hair of one fighter, one draw 
     const m=charMaterials(u,true); this.mats=m; this.meshes=[new THREE.Mesh(g,m.sh),new THREE.Mesh(g,m.out),new THREE.Mesh(g,m.main)]; this.meshes[0].renderOrder=2;this.meshes[1].renderOrder=5;this.meshes[2].renderOrder=6; this.meshes.forEach(q=>q.frustumCulled=false);
     this.ready=false; this.t=Math.random()*9;
   }
-  step(rig, grp, face, wind, hidden){
+  step(rig, grp, th, wind, hidden){ const hc=Math.cos(th),hs=Math.sin(th), rotH=v=>{ const x=v.x; v.x=x*hc-v.z*hs; v.z=x*hs+v.z*hc; return v; };
     const a=new V3(),d=new V3(),r=new V3(),tan=new V3(),sd=new V3(),up=new V3(),c0=new V3(),c1=new V3(),S=this.scale; this.t+=1/60;
-    const toW=v=>{v.x=v.x*face+grp.x; v.y+=grp.y; v.z+=grp.z; return v;};
+    const toW=v=>{ rotH(v); v.x+=grp.x; v.y+=grp.y; v.z+=grp.z; return v; };
     toW(c0.copy(rig.p[0])); toW(c1.copy(rig.p[3]));
     for(const s of this.list){
       const seg=s.len*S/(s.n-1), rootQ=rig.q[s.bone]; toW(rig.at(s.bone,s.at[0]*S,s.at[1]*S,s.at[2]*S,a));
       const tele=this.ready&&s.pts[0].distanceToSquared(a)>1.2;
-      if(!this.ready||tele){ for(let i=0;i<s.n;i++){ const t=i/(s.n-1), c=s.curve(t); d.set(c[0]*s.len*S,c[1]*s.len*S,c[2]*s.len*S).applyQuaternion(rootQ); d.x*=face; s.pts[i]=a.clone().add(d); s.prev[i]=s.pts[i].clone(); } }
+      if(!this.ready||tele){ for(let i=0;i<s.n;i++){ const t=i/(s.n-1), c=s.curve(t); d.set(c[0]*s.len*S,c[1]*s.len*S,c[2]*s.len*S).applyQuaternion(rootQ); rotH(d); s.pts[i]=a.clone().add(d); s.prev[i]=s.pts[i].clone(); } }
       s.pts[0].copy(a);
       for(let i=1;i<s.n;i++){ const p=s.pts[i],q=s.prev[i],t=i/(s.n-1);
         let vx=(p.x-q.x)*.93,vy=(p.y-q.y)*.93,vz=(p.z-q.z)*.9; q.copy(p); const vm=Math.hypot(vx,vy,vz); if(vm>.25){vx*=.25/vm;vy*=.25/vm;vz*=.25/vm;}
         const wv=Math.sin(this.t*(s.freq||3)-i*.55+(s.ph||0))*(s.wave??.0016);
         p.x+=vx+wind*.0011*(1+Math.sin(this.t*2.3-i*.4+(s.ph||0))*.8)*(s.light??1)+wv*.6; p.y+=vy-(s.g??.0035)+wv; p.z+=vz+wv*.8;
-        const c=s.curve(t); d.set(c[0]*s.len*S,c[1]*s.len*S,c[2]*s.len*S).applyQuaternion(rootQ); d.x*=face; r.copy(a).add(d); const k=(s.stiff??.1)*(1-t*(s.loose??.75)); p.lerp(r,k); }
+        const c=s.curve(t); d.set(c[0]*s.len*S,c[1]*s.len*S,c[2]*s.len*S).applyQuaternion(rootQ); rotH(d); r.copy(a).add(d); const k=(s.stiff??.1)*(1-t*(s.loose??.75)); p.lerp(r,k); }
       for(let it=0;it<3;it++)for(let i=1;i<s.n;i++){ const p=s.pts[i],q=s.pts[i-1]; d.copy(p).sub(q); const l=d.length()||1e-6; p.copy(q).addScaledVector(d,seg/l);
         if(s.col!==0){ // keep off the torso
           const yy=Math.min(1,Math.max(0,(p.y-c0.y)/(c1.y-c0.y||1))), cx=c0.x+(c1.x-c0.x)*yy, cz=c0.z+(c1.z-c0.z)*yy, rr=(s.col||.12)*S; if(p.y>c0.y-.5&&p.y<c1.y+.1){ const ex=p.x-cx,ez=p.z-cz,e=Math.hypot(ex,ez); if(e<rr){ p.x=cx+ex/(e||1)*rr; p.z=cz+ez/(e||1)*rr; } } }
         if(p.y<.02+grp.floor) p.y=.02+grp.floor; }
       // geometry
       for(let i=0;i<s.n;i++){ const t=i/(s.n-1), p=s.pts[i]; tan.copy(s.pts[Math.min(s.n-1,i+1)]).sub(s.pts[Math.max(0,i-1)]).normalize();
-        sd.set(...(s.side||[0,0,1])).applyQuaternion(rootQ); sd.x*=face; sd.addScaledVector(tan,-sd.dot(tan)); if(sd.lengthSq()<1e-4) sd.set(.1,0,1).addScaledVector(tan,-tan.z); sd.normalize(); up.crossVectors(sd,tan);
+        sd.set(...(s.side||[0,0,1])).applyQuaternion(rootQ); rotH(sd); sd.addScaledVector(tan,-sd.dot(tan)); if(sd.lengthSq()<1e-4) sd.set(.1,0,1).addScaledVector(tan,-tan.z); sd.normalize(); up.crossVectors(sd,tan);
         const w=hidden?0:s.w(t)*S, th=hidden?0:w*(s.flat??1);
         for(let j=0;j<RS;j++){ const an=j/RS*Math.PI*2, cs=Math.cos(an),sn=Math.sin(an), o=(s.o+i*RS+j)*3; this.P[o]=p.x+sd.x*cs*w+up.x*sn*th;this.P[o+1]=p.y+sd.y*cs*w+up.y*sn*th;this.P[o+2]=p.z+sd.z*cs*w+up.z*sn*th;
           let nx=sd.x*cs*th+up.x*sn*w,ny=sd.y*cs*th+up.y*sn*w,nz=sd.z*cs*th+up.z*sn*w; const l=Math.hypot(nx,ny,nz)||1; this.Nr[o]=nx/l;this.Nr[o+1]=ny/l;this.Nr[o+2]=nz/l; }
@@ -88,9 +88,10 @@ export class FighterView {
   }
   setMask(on){ this.mask.forEach(m=>m.visible=on); }
   setPose(pose){ this.rig.solve(pose); }
-  place(x,y,face,z=0){ this.x=x;this.y=y;this.z=z;this.face=face; this.group.position.set(x,y,z); this.group.scale.set(face,1,1); }
+  // heading th: the fighter looks along (cos th, sin th) on the floor
+  place(x,y,z,th){ this.x=x;this.y=y;this.z=z;this.th=th;this.hc=Math.cos(th);this.hs=Math.sin(th); this.group.position.set(x,y,z); this.group.rotation.y=-th; }
   // world position of a local point on a bone
-  world(bone,x=0,y=0,z=0,out=new V3()){ const s=this.rig.s; this.rig.at(bone,x*s,y*s,z*s,out); out.x=out.x*this.face+this.x; out.y+=this.y; out.z+=this.z; return out; }
-  update(sim=true){ this.rig.bake(); if(sim) this.strands.step(this.rig,{x:this.x,y:this.y,z:this.z,floor:this.floor},this.face,this.wind,this.hidden); this.group.visible=!this.hidden; this.strands.meshes.forEach(m=>m.visible=!this.hidden); }
+  world(bone,x=0,y=0,z=0,out=new V3()){ const s=this.rig.s; this.rig.at(bone,x*s,y*s,z*s,out); const q=out.x; out.x=q*this.hc-out.z*this.hs+this.x; out.y+=this.y; out.z=q*this.hs+out.z*this.hc+this.z; return out; }
+  update(sim=true){ this.rig.bake(); if(sim) this.strands.step(this.rig,{x:this.x,y:this.y,z:this.z,floor:this.floor},this.th,this.wind,this.hidden); this.group.visible=!this.hidden; this.strands.meshes.forEach(m=>m.visible=!this.hidden); }
   dispose(){ this.scene.remove(this.group); this.strands.meshes.forEach(m=>this.scene.remove(m)); this.strands.geo.dispose(); [...Object.values(this.mats),...Object.values(this.strands.mats)].forEach(m=>m.dispose()); }
 }

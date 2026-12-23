@@ -192,7 +192,7 @@ export class World{
 
   damage(f,o,h,at){ const L=LV[h.lv], pj=at.proj, th=at.th??f.th; const inCombo=o.combo>0, counter=o.st==='atk'&&!inCombo&&!at.sup; const n=++o.combo;
     if(n===1) o.cs=0; let sc=at.sup?Math.max(.55,1-.06*o.cs):n<3?1:Math.max(.28,1-.105*(n-2)); if(!at.sup) o.cs=n;
-    let d=h.dmg*sc*(counter?1.25:1)*f.mod.atk/o.mod.def; const crit=f.mod.crit&&Math.random()<f.mod.crit; if(crit) d*=1.6; d=Math.max(1,Math.round(d)); const before=o.hp; o.hp=Math.max(0,o.hp-d); o.cdmg+=d; f.stats.dmg+=d; if(f.mod.leech) f.hp=Math.min(f.maxHp,f.hp+d*f.mod.leech); if(o.mod.thorn&&f.hp>1) f.hp=Math.max(1,f.hp-d*o.mod.thorn);
+    let d=h.dmg*sc*(counter?1.25:1)*f.mod.atk*(f.c.atk||1)/o.mod.def; const crit=f.mod.crit&&Math.random()<f.mod.crit; if(crit) d*=1.6; d=Math.max(1,Math.round(d)); const before=o.hp; o.hp=Math.max(0,o.hp-d); o.cdmg+=d; f.stats.dmg+=d; if(f.mod.leech) f.hp=Math.min(f.maxHp,f.hp+d*f.mod.leech); if(o.mod.thorn&&f.hp>1) f.hp=Math.max(1,f.hp-d*o.mod.thorn);
     if(!at.sup) f.meter=Math.min(METER,f.meter+(L.m+d*.05)*f.mod.meter); o.meter=Math.min(METER,o.meter+d*.11*o.mod.meter);
     const ko=o.hp<=0&&before>0, st=L.stop+(counter?5:0)+(ko&&!at.sup?10:0); if(!at.sup){ if(!pj) f.stop=st; o.stop=st; }
     if(o.st!=='locked') o.th=pj?th+PI:Math.atan2(f.z-o.z,f.x-o.x);

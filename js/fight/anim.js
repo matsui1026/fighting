@@ -20,13 +20,15 @@ export function statePose(f,t,time){ // t may be fractional
   const s=STANCE[f.id], W=armed[f.id];
   switch(f.st){
     case 'idle': case 'land0': { const b=S(time*3.1+f.side), bounce=f.id==='raiga'||f.id==='hayate'?Math.abs(S(time*5.2+f.side))*.024:0; return mk(s,{hip:[s.hip[0],s.hip[1]+b*.010+bounce,0],sp:add(s.sp,[b*1.2,b*1.2,0]),lh:add(s.lh,[0,b*.014+bounce,0]),rh:add(s.rh,[0,b*.012+bounce,0]),hd:add(s.hd,[0,-b,0])}); }
-    case 'walk': { const p=f.wk*7.2, a=.17, l1=Math.max(0,C(p)),l2=Math.max(0,C(p+PI)); return mk(s,{hip:[s.hip[0],s.hip[1]+.012*C(p*2),0],lf:[s.lf[0]*.75+a*S(p),.085+l1*.09,s.lf[2]],rf:[s.rf[0]*.75+a*S(p+PI),.085+l2*.09,s.rf[2]],lfr:[s.lfr[0],l1*14],rfr:[s.rfr[0],l2*14],sp:add(s.sp,[S(p)*5,2,0]),lh:add(s.lh,[S(p)*-.02,.01*C(p*2),0]),rh:add(s.rh,[S(p)*.02,.01*C(p*2),0])}); }
+    case 'walk': { // guard-up footwork in any direction while the body stays square to the opponent
+      const p=f.wk*6.6, a=.21, lx=f.lx??1, lz=f.lz??0, l1=Math.max(0,C(p)), l2=Math.max(0,C(p+PI)), q1=a*S(p), q2=a*S(p+PI); return mk(s,{hip:[s.hip[0]+.03*lx,s.hip[1]-.02+.016*C(p*2),.03*lz],lf:[s.lf[0]*.8+q1*lx,.085+l1*.10,s.lf[2]+q1*lz],rf:[s.rf[0]*.8+q2*lx,.085+l2*.10,s.rf[2]+q2*lz],lfr:[s.lfr[0],l1*14*lx],rfr:[s.rfr[0],l2*14*lx],sp:add(s.sp,[S(p)*5,3*lx,-4*lz]),lh:add(s.lh,[S(p)*-.02,.01*C(p*2),0]),rh:add(s.rh,[S(p)*.02,.01*C(p*2),0])}); }
+    case 'run': { const p=f.wk*3.5, w=W?{}:{lh:[.20+.20*S(p),1.14,-.22],rh:[.02-.22*S(p),1.10,.26]}; return mk(s,{...w,hip:[.06,.83+.035*Math.abs(S(p)),0],pr:[24,10,0],sp:[24+14*S(p),20,0],hd:[16,2,0],lf:[.06-.38*C(p),.11+Math.max(0,S(p))*.26,-.09],rf:[.06+.38*C(p),.11+Math.max(0,-S(p))*.26,.10],lfr:[8,26-26*C(p)],rfr:[14,26+26*C(p)],lk:[1,0,.0],rk:[1,0,.25]}); }
+    case 'step': { // slip away low, weight thrown in the direction of travel
+      const u=Math.min(1,t/15), a=f.da||0, x=C(a), z=S(a), e=S(Math.min(1,u*1.05)*PI); return mk(s,{hip:[.10*x*e,s.hip[1]-.20*e+.02,.10*z*e],pr:add(s.pr,[12*z*e,0,0]),sp:add(s.sp,[14*z*e,8+(x<0?-16:12)*Math.abs(x)*e,-20*z*e]),hd:add(s.hd,[-6*z*e,0,8*z*e]),lf:[s.lf[0]*.8+(.26*x)*(1-u*.7),.085+.10*e*(x>=0?1:.4)+.05*Math.max(0,-z)*e,s.lf[2]+.24*z*(z<0?1:-.6)*e],rf:[s.rf[0]*.8-(.22*Math.abs(x)*e),.085+.12*e*Math.max(0,z),s.rf[2]+.24*z*(z>0?1:-.4)*e],lh:add(s.lh,[-.05*e,-.10*e,-.10*e]),rh:W?s.rh:add(s.rh,[-.06*e,-.08*e,.12*e])}); }
     case 'dash': { const p=t*.62, w=W?{}:{lh:[.25+.24*S(p),1.16,-.22],rh:[.02-.26*S(p),1.10,.26]}; return mk(s,{...w,hip:[.10,.80+.03*Math.abs(S(p)),0],pr:[28,16,0],sp:[26+16*S(p),32,0],hd:[20,4,0],lf:[.06-.44*C(p),.12+Math.max(0,S(p))*.30,-.09],rf:[.06+.44*C(p),.12+Math.max(0,-S(p))*.30,.10],lfr:[8,30-30*C(p)],rfr:[14,30+30*C(p)],lk:[1,0,.0],rk:[1,0,.25]}); }
-    case 'bdash': { const u=Math.min(1,t/12); return mk(s,{hip:[-.05,.80+S(u*PI)*.10,0],sp:add(s.sp,[6,-14,0]),lf:[.42-.1*u,.10+S(u*PI)*.20,-.10],rf:[-.18-.12*u,.10+S(u*PI)*.12,.13],lfr:[10,-18]}); }
     case 'jsq': return mk(s,{hip:[-.02,.60,0],sp:add(s.sp,[0,20,0]),lh:[.05,.85,-.36],rh:W?s.rh:[-.10,.85,.36]});
     case 'land': return mk(s,{hip:[0,.64,0],sp:add(s.sp,[0,22,0]),lh:add(s.lh,[-.06,-.30,-.1]),rh:add(s.rh,[-.04,-.26,.1])});
     case 'air': { const u=Math.max(-1,Math.min(1,f.vy/6)); const up=Math.max(0,u), dn=Math.max(0,-u); return mk(s,{hip:[0,.96,0],pr:add(s.pr,[0,up*4,0]),sp:add(s.sp,[0,up*6-dn*2,0]),lf:[.20+dn*.05,.42-up*.10-dn*.18,-.10],rf:[-.12-up*.1,.24+dn*.10,.12],lfr:[10,20],rfr:[40,40],lk:[1,.3,0],lh:add(s.lh,[-.05,up*.14+dn*.22,-.1-dn*.12]),rh:W?add(s.rh,[0,.1,0]):add(s.rh,[-.15,dn*.25,.12+dn*.1])}); }
-    case 'crouch': return mk(s,{hip:[-.05,.54,0],sp:add(s.sp,[4,18,0]),lh:add(s.lh,[-.02,-.42,0]),rh:add(s.rh,[0,-.40,0]),lf:add(s.lf,[.06,0,0]),hd:add(s.hd,[0,-4,0])});
     case 'grd': case 'blk': { const r=f.st==='blk'?Math.max(0,1-t/9):0; const o={hip:[-.06-r*.07,.80,0],sp:add(s.sp,[8,4-r*12,0]),hd:add(s.hd,[0,10,0]),lf:add(s.lf,[.03,0,0]),rf:add(s.rf,[-.05,0,0])};
       if(f.id==='shion') Object.assign(o,{rh:[.22,.92,.18],wd:[.05,1,.02],g2:.42}); else if(f.id==='goura') Object.assign(o,{rh:[.30,.86,.20],wd:[.10,1,-.05],g2:.55}); else if(f.id==='okina') Object.assign(o,{rh:[.26,.98,.24],wd:[.15,.95,-.40],g2:0,lh:[.36,1.42,-.02]}); else Object.assign(o,{lh:[.32-r*.08,1.40,-.02],rh:[.30-r*.08,1.30,.10],le:[.1,-1,-.5],re:[.1,-1,.5],wd:[.3,.9,-.3]}); return mk(s,o); }
     case 'parry': { const u=Math.min(1,t/3); return mk(s,{hip:[.04,.82,0],sp:[70,-4,0],hd:add(s.hd,[0,2,0]),lh:[.52,1.44+.1*u,.08],le:[0,-1,-.4],rh:W?s.rh:[.0,1.10,.32]}); }
@@ -49,7 +51,7 @@ export function evalKeys(m,t,from,f){ let a=[0,from],b=null; for(const k of m.ke
   if(m.flurry&&t>m.flurry[0]&&t<m.flurry[1]){ const p=(t-m.flurry[0])/6, k=Math.floor(p), q=p-k, e=q<.35?ease.x(q/.35):1-ease.o((q-.35)/.65), R=k%2, yy=1.18+.28*((k*7%5)/4), zz=((k*3%4)/3-.5)*.16; const hit=[.92*e+.16*(1-e),yy*e+1.3*(1-e),zz]; out.lh=R?[.10,1.32,-.26]:hit; out.rh=R?hit:[.06,1.28,.30]; out.sp=[30+(R?-52:44)*e,14,0]; out.hip=[.04+.05*e,.80,0]; }
   return out; }
 
-const BL={ idle:7, walk:5, dash:4, bdash:3, jsq:2, land:2, air:5, crouch:4, grd:3, blk:2, hit:2, gb:5, stag:4, launch:4, down:5, up:1, thrown:4, locked:3, parry:2, burst:3, win:16, lose:18, intro:1 };
+const BL={ idle:7, walk:6, run:7, dash:4, step:3, jsq:2, land:2, air:5, grd:3, blk:2, hit:2, gb:5, stag:4, launch:4, down:5, up:1, thrown:4, locked:3, parry:2, burst:3, win:16, lose:18, intro:1 };
 const wrap=a=>((a+180)%360+360)%360-180;
 
 export class Animator{

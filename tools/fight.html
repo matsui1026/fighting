@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#222"><canvas id=c style="position:fixed;inset:0;width:100%;height:100%"></canvas><canvas id=o style="position:relative"></canvas><script type="module">
+// contact sheet: ?a=&b=&s=stage&at=60,120,...&seed= [&ev=super] AI vs AI
+window.__shot=1; const q=new URLSearchParams(location.search); let sd=+(q.get('seed')||1); Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const {Show}=await import('../js/game/show.js'); const {Fighter,World,EMPTY}=await import('../js/fight/engine.js'); const {AI}=await import('../js/fight/ai.js');
+const show=new Show(c,{quality:'low',flash:true,shake:true,vibrate:false}); show.size(innerHeight>innerWidth?Math.max(268/innerHeight,.34):0); show.stage(q.get('s')||'yoimiya');
+const A=new Fighter(q.get('a')||'kohaku',0),B=new Fighter(q.get('b')||'shion',1); if(q.get('m')) A.meter=B.meter=300; const w=new World(A,B,{time:60}); show.fight(w); const ai=[new AI(2),new AI(2)];
+const at=(q.get('at')||'60,150,240,330').split(',').map(Number), ev=q.get('ev'), skip=+(q.get('skip')||6), num=+(q.get('n')||8); const W=innerWidth,H=innerHeight; const cols=+(q.get('cols')||4), cnt=ev?num:at.length; o.width=W*cols; o.height=H*Math.ceil(cnt/cols); const g=o.getContext('2d'); let n=0; const snap=()=>{ show.render(); g.drawImage(c,(n%cols)*W,Math.floor(n/cols)*H,W,H); n++; };
+let trig=-1; const t0=performance.now(); for(let t=0;t<4000&&n<cnt;t++){ const f=w.freeze>0; w.step(f?EMPTY:ai[0].think(w,A),f?EMPTY:ai[1].think(w,B)); for(const e of w.events){ show.handle(e); if(ev&&trig<0&&e.t===ev&&(!q.get('who')||e.f.id===q.get('who'))) trig=t; } w.events.length=0; show.frame(true,1,1); if(ev?(trig>=0&&(t-trig)%skip===2):at.includes(t)) snap(); }
+c.style.display='none'; console.log('done',n,performance.now()-t0|0,'tri',show.r.info.render.triangles,show.r.info.render.calls); window.ready=1;
+</script>
