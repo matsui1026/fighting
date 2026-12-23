@@ -25,7 +25,7 @@ export const BASE = {
   hip:[0,.96,0], pr:[0,0,0], sp:[0,0,0], hd:[0,0,0],
   lh:[.05,1.02,-.42], rh:[.05,1.02,.42], le:[-1,-.3,-.35], re:[-1,-.3,.35],
   lf:[0,.085,-.10], rf:[0,.085,.10], lfr:[0,0], rfr:[0,0], lk:[1,0,-.15], rk:[1,0,.15],
-  wd:[.6,.8,0], g2:0, spin:0, flip:0, y:0,
+  wd:[.6,.8,0], g2:0, gw:1, spin:0, flip:0, y:0,
 };
 export const KEYS = Object.keys(BASE);
 
@@ -84,7 +84,7 @@ export class Rig {
     // weapon lives in the right hand
     const wd=V(o.wd).normalize();
     if(o.g2){ // left hand grips the shaft
-      const g=p[10].clone().addScaledVector(wd,o.g2*s);
+      const g=p[10].clone().addScaledVector(wd,o.g2*s); if(o.gw<1) g.lerp(t5.set(o.lh[0]*s,(o.lh[1]+o.y)*s,o.lh[2]*s),1-o.gw);
       this.ik(5,DIM.ua*s*this.arm,DIM.fa*s*this.arm,g,V(o.le).normalize()); q[7].copy(q[6]);
     }
     p[17].copy(p[10]).addScaledVector(t1.set(0,.05*s,0).applyQuaternion(q[10]),1);
@@ -110,8 +110,10 @@ export function bindPose(){
 // ---- pose helpers -------------------------------------------------------
 export function mk(base, over){ const o={...base}; if(over) for(const k in over) o[k]=over[k]; return o; }
 export function lerpPose(a,b,t,out={}){
+  const ag=a.g2?a.gw:0, bg=b.g2?b.gw:0, ga=a.g2||b.g2, gb=b.g2||a.g2; // left hand eases on and off the grip
   for(const k of KEYS){ const u=a[k],v=b[k];
     if(typeof u==='number') out[k]=u+(v-u)*t;
     else { const r=out[k]&&out[k]!==u&&out[k]!==v&&out[k].length===u.length?out[k]:new Array(u.length); for(let i=0;i<u.length;i++) r[i]=u[i]+(v[i]-u[i])*t; out[k]=r; } }
+  out.g2=ga+(gb-ga)*t; out.gw=ag+(bg-ag)*t; if(out.gw<=0){ out.g2=0; out.gw=1; }
   return out;
 }

@@ -1,0 +1,8 @@
+// AI vs AI: balance and invariants. node tools/sim.mjs [matches] [level]
+import { World, Fighter } from '../js/fight/engine.js'; import { AI } from '../js/fight/ai.js'; import { ROSTER } from '../js/data/chars.js';
+const N=+process.argv[2]||12, lv=+(process.argv[3]??2); const W={}, C={}; let frames=0,len=0,games=0,time=0,maxC=0; const ev={}, mvc={}, sts={};
+for(const a of ROSTER) for(const b of ROSTER){ if(a===b) continue; for(let k=0;k<N;k++){ const A=new Fighter(a,0),B=new Fighter(b,1),w=new World(A,B),x=new AI(lv),y=new AI(lv); let g=0;
+  while(w.phase==='fight'&&g<60*120){ g++; w.step(x.think(w,A),y.think(w,B)); for(const e of w.events){ ev[e.t]=(ev[e.t]||0)+1; if(e.t==='hit'){ maxC=Math.max(maxC,e.n); const q=e.f.id+'.'+(e.m?.id||'?')+(e.m?.isEx?'x':''); mvc[q]=(mvc[q]||0)+1; } } w.events.length=0; for(const f of w.f){ sts[f.st]=(sts[f.st]||0)+1; if(!isFinite(f.x+f.y+f.hp)||Math.abs(f.x)>6.3||f.y<0||f.y>6) throw new Error('bad '+f.id+' '+f.st+' '+f.x+' '+f.y+' '+f.hp+' '+f.mv?.n); if(f.sf>420&&f.st!=='idle'&&f.st!=='walk') throw new Error('stuck '+f.id+' '+f.st+' '+f.mv?.n); } }
+  if(g>=60*120) throw new Error('no end'); frames+=g; games++; if(w.byTime)time++; if(w.winner!=='draw'){ W[w.winner.id]=(W[w.winner.id]||0)+1; } C[a]=(C[a]||0)+1;C[b]=(C[b]||0)+1; } }
+console.log('games',games,'avg sec',(frames/games/60).toFixed(1),'timeouts',time,'maxCombo',maxC); console.log(Object.fromEntries(ROSTER.map(r=>[r,((W[r]||0)/C[r]*100).toFixed(0)+'%']))); console.log(ev); console.log(sts);
+if(process.argv[4]) for(const r of ROSTER) console.log(r,Object.entries(mvc).filter(([k])=>k.startsWith(r+'.')).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k.split('.')[1]+':'+v).join(' '));
