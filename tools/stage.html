@@ -1,0 +1,8 @@
+<!doctype html><body style="margin:0"><script type="module">
+import * as THREE from '../vendor/three.module.min.js'; import {FighterView} from '../js/gfx/view.js'; import {STANCE} from '../js/data/stances.js'; import {LIGHT} from '../js/gfx/toon.js'; import {Stage} from '../js/gfx/stage.js'; import {FX} from '../js/gfx/fx.js'; import {Post} from '../js/gfx/post.js'; import {Cam} from '../js/gfx/camera.js';
+THREE.ColorManagement.enabled=false; const q=new URLSearchParams(location.search);
+const r=new THREE.WebGLRenderer({antialias:false,stencil:true,preserveDrawingBuffer:true}); r.outputColorSpace=THREE.LinearSRGBColorSpace; r.setSize(innerWidth,innerHeight); document.body.append(r.domElement); const post=new Post(r); post.size(innerWidth,innerHeight);
+const sc=new THREE.Scene(); const st=new Stage(sc,q.get('s')||'yoimiya'); const fx=new FX(sc); const cam=new Cam(); cam.size(innerWidth,innerHeight,innerHeight>innerWidth?innerHeight*.34:0); LIGHT.uPx.value=innerWidth/innerHeight;
+const ids=(q.get('ids')||'kohaku,shion').split(','); const f=ids.map((id,i)=>{const v=new FighterView(sc,id); v.setPose(STANCE[id]); v.place((i-.5)*1.7,0,i?-1:1); for(let k=0;k<80;k++) v.update(); return v;});
+for(let i=0;i<130;i++){ fx.clearFrame(); fx.step(); st.update(fx,0); } const A={x:-.85,y:0,face:1},B={x:.85,y:0,face:-1}; cam.cutTo(A,B); cam.update(A,B); fx.flush(); post.u.uInk.value=+q.get('ink')||0; const t=performance.now(); post.render(sc,cam.c); r.getContext().finish(); console.log('ms',performance.now()-t,r.info.render.triangles,r.info.render.calls); window.ready=1;
+</script>

@@ -1,12 +1,12 @@
 // Fighter roster: stats, element, names, story.
 export const CHARS={
- kohaku:{ name:'琥珀', kana:'コハク', mask:'狐面', title:'九尾の継ぎ手', hp:1000, spd:1, w:.30, el:'foxfire', col:'#ef5a2a', col2:'#5fd4ff', ink:'狐', type:'万能', diff:1, bars:{pow:3,spd:3,rng:3},
+ kohaku:{ name:'琥珀', kana:'コハク', mask:'狐面', title:'九尾の継ぎ手', hp:1020, spd:1.02, w:.30, el:'foxfire', col:'#ef5a2a', col2:'#5fd4ff', ink:'狐', type:'万能', diff:1, bars:{pow:3,spd:3,rng:3},
    desc:'飛び道具、突進、対空がそろう基本の型。迷ったらこの面から。', range:1.0, moves:['狐火','燐走り','昇り尾','天狐落とし'],
    intro:'この面の下に、何もなくても。拳は、おぼえている。', win:'……風が鳴いた。次の鳥居へ行こう。', lose:'まだ、尾の一本も見せていないのに。' },
  goura:{ name:'轟羅', kana:'ゴウラ', mask:'鬼面', title:'羅生門の番人', hp:1180, spd:.82, w:.40, el:'magma', col:'#c41f2e', col2:'#ff9a2e', ink:'鬼', type:'重撃', diff:2, bars:{pow:5,spd:1,rng:4},
    desc:'金棒の一撃が重い。攻撃を受けながら殴り返す「剛体」が武器。', range:1.45, moves:['地割り','猛進','鬼車','隕石落とし'],
    intro:'門を通りたきゃ、骨を一本置いていけ。', win:'ガハハ！ いい音で割れたな、その面！', lose:'……門が、開いちまった、か。' },
- hayate:{ name:'颯', kana:'ハヤテ', mask:'烏面', title:'黒翼の早駆け', hp:900, spd:1.2, w:.28, el:'wind', col:'#1f5a63', col2:'#4be3cf', ink:'烏', type:'俊足', diff:3, bars:{pow:2,spd:5,rng:3},
+ hayate:{ name:'颯', kana:'ハヤテ', mask:'烏面', title:'黒翼の早駆け', hp:930, spd:1.2, w:.28, el:'wind', col:'#1f5a63', col2:'#4be3cf', ink:'烏', type:'俊足', diff:3, bars:{pow:2,spd:5,rng:3},
    desc:'空中でもう一度跳べる、最速の足。手数と奇襲で攻め続ける。', range:.95, moves:['羽手裏剣','旋風脚','飛天','急襲'],
    intro:'遅い遅い。面が割れてから驚くなよ？', win:'ほら、もう終わってた。', lose:'ちぇ。追い風のはずだったのに。' },
  shion:{ name:'紫苑', kana:'シオン', mask:'般若面', title:'藤棚の薙刀使い', hp:930, spd:.95, w:.28, el:'petal', col:'#7a48bd', col2:'#e2b8ff', ink:'般', type:'間合い', diff:2, bars:{pow:3,spd:3,rng:5},
