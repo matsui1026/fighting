@@ -32,6 +32,7 @@ export class World{
     this.t++; const [a,b]=this.f; this.read(a,ia); this.read(b,ib);
     if(this.freeze>0){ this.freeze--; if(this.freezer&&this.freeze===0){ this.ev('superGo',{f:this.freezer}); this.freezer=null; } return; }
     for(const f of this.f){ if(f.stop>0){ f.stop--; continue; } this.act(f); this.move(f); f.sf++; }
+    for(const f of this.f) if((f.st==='locked'||f.st==='thrown')&&f.o.st!=='sup'){ this.ev('freed',{f}); f.set('launch'); f.vy=2.5; f.gk=0; } // nobody is ever held by no one
     this.push(a,b); this.projs(); this.collide(a,b); this.collide(b,a);
     for(const f of this.f){ if(f.inv>0) f.inv--; if(f.dodged>0) f.dodged--; if(f.free||f.st==='dash'||f.st==='step'){ f.guard=Math.min(100,f.guard+.28*f.mod.guard); } if(f.red>f.hp&&!f.stunned) f.red=Math.max(f.hp,f.red-6); if(f.mod.regen&&this.phase==='fight'&&f.hp>0) f.hp=Math.min(f.maxHp,f.hp+f.mod.regen/60); if(f.burstT>0) f.burstT--; }
     if(this.phase==='fight'){ if(this.opt.training){ for(const f of this.f){ if(f.hp<=0&&!f.stunned) f.hp=1; if(f.free&&f.o.free) f.hp=Math.min(f.maxHp,f.hp+12); if(this.opt.fullMeter&&f.st!=='sup') f.meter=METER; } }
@@ -169,7 +170,7 @@ export class World{
   turn(p,o,k){ const v=hyp(p.vx,p.vz)*k; p.o=o; p.th=Math.atan2(o.o.z-p.z,o.o.x-p.x); p.vx=Math.cos(p.th)*v; p.vz=Math.sin(p.th)*v; p.vy=Math.abs(p.vy)*.2; p.life=Math.max(p.life,90); p.n=Math.max(1,p.n); }
   dodge(o){ if(o.dgT===this.t) return; o.dgT=this.t; o.stats.dodge++; o.meter=Math.min(METER,o.meter+22*o.mod.meter); this.ev('dodge',{f:o}); }
 
-  hurt(f){ if(f.inv>0||f.hidden||['down','thrown','locked','up','burst','win','lose'].includes(f.st)) return null; const w=f.c.w, s=w>.36?1.12:1;
+  hurt(f){ if(f.inv>0||f.hidden||['sup','down','thrown','locked','up','burst','win','lose'].includes(f.st)) return null; const w=f.c.w, s=w>.36?1.12:1;
     if(f.st==='launch') return {r:.5,y0:f.y,y1:f.y+1.15}; if(f.st==='atk'&&f.mv.low) return {r:w+.02,y0:0,y1:1.15*s}; if(f.air) return {r:w+.06,y0:f.y+.25,y1:f.y+1.65*s}; return {r:w+.02,y0:0,y1:1.72*s}; }
   // attack boxes live in the attacker's frame: depth ahead x height, with a lateral half-width
   inBox(f,o,b,wd,r){ const dx=o.x-f.x,dz=o.z-f.z,c=f.fx,s=f.fz,d=dx*c+dz*s,l=Math.abs(-dx*s+dz*c); return d+r>b[0]&&d-r*.6<b[2]&&l<wd+r; }

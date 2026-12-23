@@ -11,17 +11,17 @@ export class Cam{
   // stick "up" on the floor: mostly toward the opponent, bent a little toward the view
   get stick(){ return this.H+this.off*.4; }
   follow(a,b,dt){ const P=this.portrait; const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz), k=r=>this.jump?1:1-Math.pow(1-r,dt);
-    if(d>.35) this.H+=wrap(Math.atan2(dz,dx)-this.H)*k(d<1.3?.05:.11);
+    if(d>.35) this.H+=wrap(Math.atan2(dz,dx)-this.H)*k(d<1.3?.05:.16);
     const off=L(P?.66:.74,P?.20:.30,ss(1.4,6.5,d)); this.off+=(off-this.off)*k(.07);
     const hi=Math.max(a.y,b.y), back=(P?4.9:4.5)+Math.min(1.1,Math.max(0,d-3)*.16)+hi*.55; this.b+=(back-this.b)*k(.08);
     const m=.32*(1-ss(1.6,4,d)); this.ax+=(a.x+dx*m-this.ax)*k(.17); this.az+=(a.z+dz*m-this.az)*k(.17); this.ay+=(Math.min(a.y,b.y)*.5+hi*.18-this.ay)*k(.12); this.jump=false;
-    const v=this.H+this.off, cx=this.ax-Math.cos(v)*this.b, cz=this.az-Math.sin(v)*this.b, h=(P?2.02:1.92)+this.ay; const byaw=Math.atan2(b.z-cz,b.x-cx), look=v+wrap(byaw-v)*(P?.52:.42); this.yaw=look;
-    const foot=P?-(1-2*this.deck)+.13:-.74; const pitch=Math.atan2(h-this.ay*.9,this.b)+Math.atan(foot*this.tan); const r=this.b; return {p:[cx,h,cz],t:[cx+Math.cos(look)*r,h-Math.tan(pitch)*r,cz+Math.sin(look)*r],near:this.b*.72}; }
+    const v=this.H+this.off, cx=this.ax-Math.cos(v)*this.b, cz=this.az-Math.sin(v)*this.b, h=(P?2.02:1.92)+this.ay; const byaw=Math.atan2(b.z-cz,b.x-cx), aim=v+wrap(byaw-v)*(P?.52:.42), e=wrap(Math.atan2(a.z-cz,a.x-cx)-aim), lim=P?.13:.44, look=aim+(Math.abs(e)>lim?e-Math.sign(e)*lim:0); this.yaw=look;
+    const foot=P?-(1-2*this.deck)+.13-(this.drop||0):-.74; const pitch=Math.atan2(h-this.ay*.9,this.b)+Math.atan(foot*this.tan); const r=this.b; return {p:[cx,h,cz],t:[cx+Math.cos(look)*r,h-Math.tan(pitch)*r,cz+Math.sin(look)*r],near:this.b*.72}; }
   setShot(s){ if(!s&&this.shot) this.jump=true,this.snap=true; this.shot=s; this.st=0; this.cut=s&&s.cut!==false; if(s&&s.f){ const f=s.f; s.th=s.th??f.th; } }
   update(a,b,dt=1){ this.st=(this.st||0)+dt; let g,sp=1; const s=this.shot, P=this.portrait;
-    if(s){ this.fov(P?40:30); const tan=this.tan,f=s.f||a,o=f===a?b:a,u=this.st,C=Math.cos(s.th||0),S=Math.sin(s.th||0), Ox=s.k==='pose'?0:f.x, Oz=s.k==='pose'?0:f.z, mid=((o.x-Ox)*C+(o.z-Oz)*S)/2; const lift=P?this.deck*(s.k==='win'||s.k==='pose'||s.k==='ko'||s.k==='intro'?.5:.32):0; sp=.12;
+    if(s){ this.fov(P?40:30); const tan=this.tan,f=s.f||a,o=f===a?b:a,u=this.st,C=Math.cos(s.th||0),S=Math.sin(s.th||0), Ox=s.k==='pose'?0:f.x, Oz=s.k==='pose'?0:f.z, mid=((o.x-Ox)*C+(o.z-Oz)*S)/2; const ps=s.k==='pose', lift=P?this.deck*(ps?1:s.k==='win'||s.k==='ko'||s.k==='intro'?.5:.32):0; const cl=ps&&P?1-this.deck:1; sp=.12;
       const W=(al,y,sd)=>[Ox+C*al-S*sd,y,Oz+S*al+C*sd];
-      const fr=(cx,cy,w,h,ox=0,oy=0,sd=0)=>{ const z=Math.max(w/2/(tan*this.a),h/2/tan), y=cy-lift*z*tan*(s.full?0:1), q=Math.max(.05,Math.sqrt(Math.max(.02,1-ox*ox))); return {p:W(cx+ox*z,Math.max(.18,y+oy*z),sd+z*q),t:W(cx,y,sd),near:z*.72}; };
+      const fr=(cx,cy,w,h,ox=0,oy=0,sd=0)=>{ const z=Math.max(w/2/(tan*this.a),h/2/tan/cl), y=cy-lift*z*tan, q=Math.max(.05,Math.sqrt(Math.max(.02,1-ox*ox))); const sx=(s.sx||0)*z*tan*this.a; return {p:W(cx+sx+ox*z,Math.max(.18,y+oy*z),sd+z*q),t:W(cx+sx,y,sd),near:z*.72}; };
       switch(s.k){
         case 'mask': g=fr(.10,1.62*s.s+f.y,.95-.0012*u,1.0,.50,-.05); sp=.2; break;
         case 'side': g=fr(mid,1.25,3.0,2.7,.10,.03); break;
@@ -32,10 +32,10 @@ export class Cam{
         case 'sky': g=fr(0,1.4+f.y,2.2,2.4,-.35,-.35); break;
         case 'iai': g=fr(mid,1.05,4.2,2.9,0,-.02); sp=.05; break;
         case 'impact': g=fr(mid+.3,1.3+Math.max(0,o.y)*.35,4.2,3.5,-.35,-.03); sp=.22; break;
-        case 'intro': g=fr(.05,1.25*s.s-u*.0008,1.7,2.05,.78-u*.0045,-.05); sp=.12; break;
-        case 'win': g=fr(.02,1.32*s.s,P?1.55:2.4,1.85,.70-Math.min(u,170)*.0028,-.02); sp=.05; break;
+        case 'intro': g=fr(.05,(P?1.25:1.16)*s.s-u*.0008,1.7,P?2.05:2.55*s.s,.78-u*.0045,-.05); sp=.12; break;
+        case 'win': g=fr(.02,(P?1.32:1.2)*s.s,P?1.55:2.4,P?1.85:2.45*s.s,.70-Math.min(u,170)*.0028,-.02); sp=.05; break;
         case 'ko': { const an=-.5+Math.min(u,150)*.004; g=fr((o.x-Ox)*C+(o.z-Oz)*S,1.0+o.y*.8,3.0,2.5,Math.sin(an),-.04); sp=.10; break; }
-        case 'pose': g=fr(s.x??0,s.y??1.05,s.w||1.9,s.h||2.35,s.ox??.35,s.oy??.02,s.z||0); sp=.10; break;
+        case 'pose': g=fr((s.x??0),s.y??1.05,s.w||1.9,s.h||2.35,s.ox??.35,s.oy??.02,s.z||0); sp=.10; break;
       }
       if(this.cut&&this.st<=dt+.01) sp=1;
     } else { this.fov(P?54:42); g=this.follow(a,b,dt); if(!this.snap) sp=.55; this.snap=false; }

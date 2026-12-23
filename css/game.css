@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--yama);outline-offset:3px}
 #title{padding:calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(var(--sb) + 14px) calc(var(--sl) + 16px);display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(to top,rgba(18,12,40,.86),rgba(18,12,40,.42) 30%,rgba(18,12,40,0) 50%)}
 #title .mark{position:absolute;top:calc(var(--st) + 5vh);right:calc(var(--sr) + 14px);display:flex;flex-direction:row-reverse;align-items:flex-start;gap:4px;writing-mode:vertical-rl;text-shadow:0 0 2px var(--sumi),0 3px 0 rgba(23,18,42,.65),0 0 26px rgba(23,18,42,.6)}
 #title .mark{writing-mode:horizontal-tb}
-#title .logo{writing-mode:vertical-rl;font-size:clamp(104px,19vh,186px)}
+#title .logo{writing-mode:vertical-rl;font-size:clamp(92px,16.5vh,186px)}
 #title .mark p{writing-mode:vertical-rl;font:400 clamp(16px,2.3vh,20px)/1.3 var(--sign);margin-top:10px;letter-spacing:.06em}
 #menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;width:100%;margin:0 auto}
 /* votive slips: the festival's own signage */
@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--yama);outline-offset:3px}
 #clock b{font:400 25px/1 var(--sign)}#clock.hot{background:var(--beni);color:#fff}
 #bPause{position:absolute;top:calc(var(--st) + 62px);left:50%;width:48px;height:44px;margin-left:-24px;display:flex;justify-content:center;align-items:center;gap:5px;pointer-events:auto}#bPause i{width:5px;height:17px;background:var(--washi);box-shadow:0 0 0 1.5px var(--sumi)}
 .combo{position:absolute;top:calc(var(--st) + 23%);left:calc(var(--sl) + 12px);font:400 20px/1 var(--sign);opacity:0;transition:opacity .25s;text-shadow:0 0 3px var(--sumi),0 2px 0 var(--sumi),0 0 14px var(--sumi)}.combo.r{left:auto;right:calc(var(--sr) + 12px);text-align:right}.combo.on{opacity:1;transition:none}
-.combo b{font:400 66px/.9 var(--brush);color:#fff;display:inline-block}.combo.pop b{animation:pop .16s}.combo span{display:block;font:500 14px/1.5 var(--body)}
+.combo b{font:400 64px/.9 var(--sign);color:#fff;display:inline-block}.combo.pop b{animation:pop .16s}.combo span{display:block;font:500 14px/1.5 var(--body)}
 @keyframes pop{0%{transform:scale(1.55)}100%{transform:scale(1)}}
 #words{position:absolute;inset:0}
 .word{position:absolute;top:calc(var(--st) + 108px);left:calc(var(--sl) + 10px);font:400 27px/1.1 var(--sign);padding:4px 12px;color:var(--sumi);background:var(--washi);animation:word 1s forwards}.word.r{left:auto;right:calc(var(--sr) + 10px)}
@@ -117,6 +117,8 @@ button:focus-visible{outline:3px solid var(--yama);outline-offset:3px}
 .lefty #padL{left:auto;right:0}.lefty #padR{right:auto;left:var(--sl)}.lefty .btn{right:auto;left:calc(var(--x)*var(--u))}
 @media(orientation:landscape){:root{--deck:min(300px,74%)}#deck{background:none}#padL{width:42%}#padR{width:46%}#stick{left:calc(var(--sl) + 26px);bottom:calc(var(--sb) + 22px)}.ring{background:radial-gradient(circle,rgba(241,239,232,.14) 0 34%,rgba(23,18,42,.28) 35%)}
   .b-L{--x:112;--y:16}.b-G{--x:20;--y:12}.b-S{--x:120;--y:106}.b-H{--x:28;--y:94}.b-U{--x:198;--y:56}.b-J{--x:58;--y:182}.combo{top:26%}#coach{top:calc(var(--st) + 76px);max-width:420px}#bPause{top:calc(var(--st) + 58px)}
+  #cutin .slab{height:23vh}#cutin .kan{font-size:17vh;bottom:calc(7% + 3vh)}.paper{gap:10px;padding-block:14px}.paper .big{font-size:50px}
+  .fuda small{font-size:12px}
   #title .mark{right:auto;left:calc(var(--sl) + 5vw);top:calc(var(--st) + 5vh);flex-direction:column;gap:8px}#title .logo{writing-mode:horizontal-tb;font-size:clamp(76px,25vh,190px)}#title .mark p{writing-mode:horizontal-tb;margin:0}#menu{margin:0 0 0 auto;max-width:430px}.fuda{height:clamp(120px,36vh,210px)}.subnav{justify-content:flex-end}#title{background:linear-gradient(to left,rgba(18,12,40,.6),rgba(18,12,40,0) 60%)}
   .sel-panel{left:auto;top:0;width:min(440px,54%);border-top:0;border-left:5px solid var(--el);align-content:center;overflow-y:auto;padding-left:18px}#sDesc{min-height:0}#select .top{right:auto}}
 @media(max-height:640px) and (orientation:portrait){.sel-panel{gap:8px;padding-top:10px}.nm strong{font-size:38px}#sBars{display:none}}
