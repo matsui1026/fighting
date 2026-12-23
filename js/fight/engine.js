@@ -45,7 +45,7 @@ export class World{
     if(f.stop<=0&&this.freeze<=0) for(const k in f.buf) if(f.buf[k]>0) f.buf[k]--;
     if(live) for(const k in f.buf) if(i[k]){ f.buf[k]=k==='J'?8:11; if(k!=='J') f.bd=this.rel(f); }
     f.gEdge=false; if(i.G&&live){ if(!f.gHeld){ f.gEdge=true; f.gT=f.gUp>=9?0:50; } else f.gT++; f.gHeld=true; f.gUp=0; } else { f.gHeld=false; f.gT=99; f.gUp++; }
-    if(i.dash&&live) f.dq=6; else if(f.dq>0) f.dq--; }
+    if(i.dash&&live){ f.dq=6; f.qx=i.mx; f.qz=i.mz; } else if(f.dq>0) f.dq--; }
   // stick relative to the opponent: toward, back, or to a side
   rel(f){ const {mx,mz}=f.in; if(hyp(mx,mz)<.3) return ''; const a=Math.abs(wrapA(Math.atan2(mz,mx)-f.toO())); return a<1.02?'fw':a>2.05?'bk':'sd'; }
   dirs(f){ const r=this.rel(f)||f.bd||''; return {fw:r==='fw',bk:r==='bk'}; }
@@ -68,7 +68,7 @@ export class World{
   pickAir(f){ const b=f.buf; if(b.S&&!(f.airAct&2)){ f.airAct|=2; this.start(f,'SA'); return true; } if(b.H&&!(f.airAct&4)){ f.airAct|=4; this.start(f,'A2'); return true; } if(b.L&&!(f.airAct&1)){ f.airAct|=1; this.start(f,'A1'); return true; } return false; }
   jump(f,sx,sz,vy=7.6){ f.set('air'); f.y=.02; f.vy=vy; f.vx=sx; f.vz=sz; f.airAct=0; f.airDash=0; f.buf.J=0; this.ev('jump',{f}); }
   evade(f){ // flick, or guard while the stick is held
-    const {mx,mz}=f.in, l=hyp(mx,mz); f.dq=0; let ax=l>.3?mx/l:-f.fx, az=l>.3?mz/l:-f.fz; const a=wrapA(Math.atan2(az,ax)-f.toO()); if(Math.abs(a)<.62&&!f.gHeld){ this.faceOpp(f); f.set('dash'); f.dx=ax; f.dz=az; this.ev('dash',{f,fwd:1}); } else { this.faceOpp(f); f.set('step'); f.dx=ax; f.dz=az; f.da=a; f.inv=Math.max(f.inv,11); f.dodged=12; this.ev('dash',{f,step:1}); } }
+    let {mx,mz}=f.in; if(f.dq>0&&hyp(f.qx,f.qz)>.3){ mx=f.qx; mz=f.qz; } const l=hyp(mx,mz); f.dq=0; let ax=l>.3?mx/l:-f.fx, az=l>.3?mz/l:-f.fz; const a=wrapA(Math.atan2(az,ax)-f.toO()); if(Math.abs(a)<.62&&!f.gHeld){ this.faceOpp(f); f.set('dash'); f.dx=ax; f.dz=az; this.ev('dash',{f,fwd:1}); } else { this.faceOpp(f); f.set('step'); f.dx=ax; f.dz=az; f.da=a; f.inv=Math.max(f.inv,11); f.dodged=12; this.ev('dash',{f,step:1}); } }
 
   act(f){
     const i=f.in, sp=f.c.spd*f.mod.spd, ml=hyp(i.mx,i.mz), fight=this.phase==='fight';
