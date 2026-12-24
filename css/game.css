@@ -138,3 +138,4 @@ svg{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-l
 @media (prefers-reduced-motion:reduce){ .jmp.hook,#pct.hit{animation:none} }
 
 #aim{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2} #aim::before{content:'';position:absolute;left:-19px;top:-19px;width:38px;height:38px;box-sizing:border-box;border:3px solid #2ba89f;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff} #aim[hidden]{display:none}
+.title .sub{text-wrap:balance;margin-top:10px}
