@@ -15,3 +15,6 @@ T('forrest_ground_01','grass',1024,['-modulate','78,95,100']); T('rocky_trail','
 conv(FOL,'-define','webp:lossless=false','-define','webp:alpha-quality=90','-quality',82,`${R}/foliage.webp`);
 conv(`${PH}/kloofendal_48d_partly_cloudy_puresky/tm.jpg`,'-resize','4096x','-gravity','north','-crop','100%x53%+0+0','+repage','-quality',80,`${R}/sky.webp`);
 for(const f of fs.readdirSync(R)) if(/\.webp$/.test(f)&&fs.statSync(R+'/'+f).size>200000) console.log(f,fs.statSync(R+'/'+f).size>>10);
+
+// the page loads these as base64 text
+for(const f of fs.readdirSync(R).filter(f=>f.endsWith('.bin'))){ fs.writeFileSync(R+'/'+f.replace('.bin','.b64.json'),JSON.stringify({d:fs.readFileSync(R+'/'+f).toString('base64')})); fs.unlinkSync(R+'/'+f); }
