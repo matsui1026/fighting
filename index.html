@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>面影 格闘</title>
+<meta name="claude:search" content="A 3D arena fighting game for phones, in Japanese, called Omokage. The player picks one of six masked fighters and battles the computer with touch controls in story, versus, survival, practice and tutorial modes. Fights are lock-on duels in a round arena: run and circle in any direction, dodge, guard, parry, throw, launch and finish with a special move. It looks like a moving woodblock print, with toon-shaded characters on festival, snow, bamboo, seashore and moonlit stages. Also known as an arena fighter or mobile action game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17122a">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="gl" aria-label="ゲーム画面"></canvas>
+
+<div id="boot">
+  <div class="boot-in">
+    <h1 class="logo">面影</h1>
+    <p id="bootMsg">墨を磨っています</p>
+    <div class="ink-line"><i id="bootBar"></i></div>
+  </div>
+</div>
+
+<main id="ui">
+  <!-- title -->
+  <section id="title" class="screen" hidden>
+    <div class="mark"><h1 class="logo">面影</h1><p>面を割るか、割られるか。</p></div>
+    <nav id="menu" aria-label="遊び方をえらぶ"></nav>
+    <div class="subnav"><button class="tbtn" id="bTut">手ほどき</button><button class="tbtn" id="bRec">戦績</button><button class="tbtn" id="bSet">設定</button></div>
+  </section>
+
+  <!-- fighter / stage select -->
+  <section id="select" class="screen" hidden>
+    <header class="top"><button class="tbtn back" id="selBack">戻る</button><h2 id="selTitle"></h2></header>
+    <div class="sel-panel">
+      <div class="who"><div class="nm"><span id="sKana"></span><strong id="sName"></strong></div><div class="nt"><em id="sType"></em><span id="sTitle"></span></div></div>
+      <p id="sDesc"></p>
+      <div id="sBars"></div>
+      <div id="sTiles" role="listbox" aria-label="面をえらぶ"></div>
+      <div id="sOpts"></div>
+      <div class="row"><button class="tbtn dark" id="sMoves">技を見る</button><button class="go" id="sGo">この面で行く</button></div>
+    </div>
+  </section>
+
+  <!-- in-fight HUD -->
+  <section id="hud" hidden>
+    <div class="hbar p1"><img alt="" class="face"><div class="hcol"><div class="hp"><i class="red"></i><i class="cur"></i></div><div class="sub"><b class="fname"></b><span class="wins"></span></div><div class="gd"><i></i></div><div class="mt"><i></i><i></i><i></i></div></div></div>
+    <div id="clock"><b>60</b></div>
+    <div class="hbar p2"><img alt="" class="face"><div class="hcol"><div class="hp"><i class="red"></i><i class="cur"></i></div><div class="sub"><b class="fname"></b><span class="wins"></span></div><div class="gd"><i></i></div><div class="mt"><i></i><i></i><i></i></div></div></div>
+    <button id="bPause" aria-label="一時停止"><i></i><i></i></button>
+    <div id="combo1" class="combo"></div><div id="combo2" class="combo r"></div>
+    <div id="words"></div>
+    <div id="coach" hidden></div>
+  </section>
+
+  <div id="deck" hidden>
+    <div id="padL"><div id="stick"><div class="ring"></div><div id="knob"></div></div></div>
+    <div id="padR">
+      <button class="btn b-L" data-k="L"><b>弱</b></button>
+      <button class="btn b-H" data-k="H"><b>強</b></button>
+      <button class="btn b-S" data-k="S"><b>技</b><small></small></button>
+      <button class="btn b-G" data-k="G"><b>守</b></button>
+      <button class="btn b-J" data-k="J"><b>跳</b></button>
+      <button class="btn b-U" data-k="U"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><circle class="pg" cx="50" cy="50" r="45" pathLength="300"/></svg><b>奥義</b></button>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="cutin" hidden><div class="slab"></div><div class="kan"></div><div class="yomi"></div></div>
+
+  <section id="talk" class="screen" hidden><div class="says"><b id="tName"></b><p id="tText"></p></div><span class="hint">画面にふれて進む</span></section>
+  <section id="result" class="screen sheet" hidden></section>
+  <section id="boon" class="screen sheet" hidden></section>
+  <section id="modal" class="screen sheet" hidden></section>
+</main>
+<div id="wipe"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-30 -5 C10 -3 60 -6 112 -2 C118 12 108 22 115 34 C107 47 119 58 109 70 C117 82 108 95 113 106 C70 103 20 108 -30 104Z"/></svg></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
