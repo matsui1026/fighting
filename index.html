@@ -1,78 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>面影 格闘</title>
-<meta name="claude:search" content="A 3D arena fighting game for phones, in Japanese, called Omokage. The player picks one of six masked fighters and battles the computer with touch controls in story, versus, survival, practice and tutorial modes. Fights are lock-on duels in a round arena: run and circle in any direction, dodge, guard, parry, throw, launch and finish with a special move. It looks like a moving woodblock print, with toon-shaded characters on festival, snow, bamboo, seashore and moonlit stages. Also known as an arena fighter or mobile action game.">
+<title>崩れ島</title>
+<meta name="claude:search" content="スマートフォンで遊ぶ3Dアクションゲーム『崩れ島』。20人が島に降下し、崩れていく足場の上で殴り合い、相手を海へ吹き飛ばして最後の一人を目指すバトルロイヤル。4人・3機の乱闘モードと練習モードつき。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17122a">
+<meta name="theme-color" content="#0d2230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<canvas id="gl" aria-label="ゲーム画面"></canvas>
-
-<div id="boot">
-  <div class="boot-in">
-    <h1 class="logo">面影</h1>
-    <p id="bootMsg">墨を磨っています</p>
-    <div class="ink-line"><i id="bootBar"></i></div>
+<canvas id="view" aria-label="ゲーム画面"></canvas>
+<div id="tags" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="topL"><canvas id="map" width="224" height="224"></canvas><div id="count"><p><b id="left">20</b><span id="leftL">人</span></p><p id="fallT"></p><p id="clock"></p></div></div>
+  <button id="pauseB" class="ib" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <ol id="feed" aria-live="polite"></ol>
+  <div id="call" role="status"></div>
+  <div id="tip" role="status"></div>
+  <div id="me"><div id="pct" aria-label="蓄積ダメージ"><b>0</b><i>%</i></div><div id="who"></div><div id="gear"><span id="gW"></span><span id="gI"></span></div></div>
+  <div id="padL"></div><div id="stick"><i id="knob"></i></div>
+  <div id="btns">
+    <button class="btn atk" data-k="atk" aria-label="攻撃"><svg viewBox="0 0 48 48" id="atkI"></svg><em>攻撃</em><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg></button>
+    <button class="btn jmp" data-k="jump" aria-label="ジャンプ"><svg viewBox="0 0 48 48" id="jmpI"></svg><em id="jmpL">ジャンプ</em></button>
+    <button class="btn ddg" data-k="dodge" aria-label="回避"><svg viewBox="0 0 48 48"><path d="M10 30c4-12 16-17 26-11M36 10v10H26"/><path d="M12 38h14"/></svg><em>回避</em></button>
+    <button class="btn use" data-k="use" aria-label="道具を使う"><svg viewBox="0 0 48 48" id="useI"></svg><em id="useL"></em><u id="useN"></u></button>
+    <button class="btn pick" data-k="pick" aria-label="拾う" hidden><span id="pickL"></span></button>
   </div>
+  <div id="edge"></div>
 </div>
-
-<main id="ui">
-  <!-- title -->
-  <section id="title" class="screen" hidden>
-    <div class="mark"><h1 class="logo">面影</h1><p>面を割るか、割られるか。</p></div>
-    <nav id="menu" aria-label="遊び方をえらぶ"></nav>
-    <div class="subnav"><button class="tbtn" id="bTut">手ほどき</button><button class="tbtn" id="bRec">戦績</button><button class="tbtn" id="bSet">設定</button></div>
-  </section>
-
-  <!-- fighter / stage select -->
-  <section id="select" class="screen" hidden>
-    <header class="top"><button class="tbtn back" id="selBack">戻る</button><h2 id="selTitle"></h2></header>
-    <div class="sel-panel">
-      <div class="who"><div class="nm"><span id="sKana"></span><strong id="sName"></strong></div><div class="nt"><em id="sType"></em><span id="sTitle"></span></div></div>
-      <p id="sDesc"></p>
-      <div id="sBars"></div>
-      <div id="sTiles" role="listbox" aria-label="面をえらぶ"></div>
-      <div id="sOpts"></div>
-      <div class="row"><button class="tbtn dark" id="sMoves">技を見る</button><button class="go" id="sGo">この面で行く</button></div>
-    </div>
-  </section>
-
-  <!-- in-fight HUD -->
-  <section id="hud" hidden>
-    <div class="hbar p1"><img alt="" class="face"><div class="hcol"><div class="hp"><i class="red"></i><i class="cur"></i></div><div class="sub"><b class="fname"></b><span class="wins"></span></div><div class="gd"><i></i></div><div class="mt"><i></i><i></i><i></i></div></div></div>
-    <div id="clock"><b>60</b></div>
-    <div class="hbar p2"><img alt="" class="face"><div class="hcol"><div class="hp"><i class="red"></i><i class="cur"></i></div><div class="sub"><b class="fname"></b><span class="wins"></span></div><div class="gd"><i></i></div><div class="mt"><i></i><i></i><i></i></div></div></div>
-    <button id="bPause" aria-label="一時停止"><i></i><i></i></button>
-    <div id="combo1" class="combo"></div><div id="combo2" class="combo r"></div>
-    <div id="words"></div>
-    <div id="coach" hidden></div>
-  </section>
-
-  <div id="deck" hidden>
-    <div id="padL"><div id="stick"><div class="ring"></div><div id="knob"></div></div></div>
-    <div id="padR">
-      <button class="btn b-L" data-k="L"><b>弱</b></button>
-      <button class="btn b-H" data-k="H"><b>強</b></button>
-      <button class="btn b-S" data-k="S"><b>技</b><small></small></button>
-      <button class="btn b-G" data-k="G"><b>守</b></button>
-      <button class="btn b-J" data-k="J"><b>跳</b></button>
-      <button class="btn b-U" data-k="U"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><circle class="pg" cx="50" cy="50" r="45" pathLength="300"/></svg><b>奥義</b></button>
-    </div>
-  </div>
-
-  <div id="banner"></div>
-  <div id="cutin" hidden><div class="slab"></div><div class="kan"></div><div class="yomi"></div></div>
-
-  <section id="talk" class="screen" hidden><div class="says"><b id="tName"></b><p id="tText"></p></div><span class="hint">画面にふれて進む</span></section>
-  <section id="result" class="screen sheet" hidden></section>
-  <section id="boon" class="screen sheet" hidden></section>
-  <section id="modal" class="screen sheet" hidden></section>
-</main>
-<div id="wipe"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-30 -5 C10 -3 60 -6 112 -2 C118 12 108 22 115 34 C107 47 119 58 109 70 C117 82 108 95 113 106 C70 103 20 108 -30 104Z"/></svg></div>
+<main id="ui"></main>
+<div id="load"><div class="logo"><span class="a">崩れ島</span><span class="b" aria-hidden="true">崩れ島</span><span class="c" aria-hidden="true">崩れ島</span></div><p id="loadT">島を読み込んでいます</p><div id="bar"><i></i></div></div>
+<div id="fade"></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
