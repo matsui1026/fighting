@@ -1,6 +1,6 @@
 // Opponents: loot, pick fights, keep off the rim, leave cells that are about to fall, climb back when knocked off.
 import {angd,clamp} from './noise.js'; import {LOOT} from './moves.js';
-export function brain(R,level,dummy){ const s=clamp([.30,.55,.85][level]+(R()-.5)*.35,.05,1); return {s,dummy,t:R(),mode:'loot',tgt:-1,goal:null,hold:0,react:.42-.3*s,spread:7-5*s,next:0,strafe:R()<.5?1:-1,drop:null,save:.55+.45*s,wait:0,aggr:.35+R()*.6,stuck:0,px:0,pz:0}; }
+export function brain(R,level,dummy){ const s=clamp([.30,.55,.85][level]+(R()-.5)*.35,.05,1); return {s,dummy,t:R(),mode:'loot',tgt:-1,goal:null,hold:0,react:.42-.3*s,spread:7-5*s,next:0,strafe:R()<.5?1:-1,drop:null,save:.42+.45*s,wait:0,aggr:.35+R()*.6,stuck:0,px:0,pz:0}; }
 const mv=(f,x,z,k=1)=>{ const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz)||1; f.inp.mx=dx/d*k; f.inp.mz=dz/d*k; return d; };
 export function think(m,f,dt){ const b=f.bot,i=f.inp,R=m.R; i.jump=i.dodge=i.use=i.pick=false; if(b.dummy){ i.mx=i.mz=0; i.atk=false; if(f.st==='free'&&!f.gr&&f.y<m.ground(f.x,f.z)-1||(!f.gr&&f.cell<0)){ const p=m.hookPoint(f); if(p) mv(f,p[0],p[2]); if(f.vy<-3) i.jump=true; } return; }
   b.next-=dt; if(f.st==='drop'){ if(!b.drop){ const s=m.W.spots.filter(s=>Math.hypot(s.x-f.x,s.z-f.z)<34); b.drop=s.length?s[R()*s.length|0]:{x:0,z:0}; } const d=mv(f,b.drop.x,b.drop.z); if(d<1.5) i.mx=i.mz=0; return; }
