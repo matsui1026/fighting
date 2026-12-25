@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>崩れ島</title>
-<meta name="claude:search" content="スマートフォンで遊ぶ3Dアクションゲーム『崩れ島』。20人が島に降下し、崩れていく足場の上で殴り合い、相手を海へ吹き飛ばして最後の一人を目指すバトルロイヤル。4人・3機の乱闘モードと練習モードつき。">
+<meta name="claude:search" content="スマートフォンで遊ぶ3Dアクションゲーム『崩れ島』。20人が島に降下し、崩れていく足場の上で殴り合い、相手を海へ吹き飛ばして最後の一人を目指すバトルロイヤル。4人・3機の乱闘モードと練習モードつき。満員の競技場で炎・氷・雷・風・光・闇の魔法を撃ち合う「魔闘祭」では、8人の勝ち抜き大会、4人乱戦、2対2を遊べる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d2230">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,18 +18,20 @@
 <div id="aim" hidden></div>
 <div id="tags" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div id="topL"><canvas id="map" width="224" height="224"></canvas><div id="count"><p><b id="left">20</b><span id="leftL">人</span></p><p id="fallT"></p><p id="clock"></p></div></div>
+  <div id="topL"><canvas id="map" width="224" height="224"></canvas><div id="board"></div><div id="count"><p><b id="left">20</b><span id="leftL">人</span></p><p id="fallT"></p><p id="clock"></p></div></div>
   <button id="pauseB" class="ib" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <ol id="feed" aria-live="polite"></ol>
   <div id="call" role="status"></div>
   <div id="tip" role="status"></div>
+  <div id="cut" aria-hidden="true"><b></b><span></span></div>
   <div id="me"><div id="pct" aria-label="蓄積ダメージ"><b>0</b><i>%</i></div><div id="who"></div><div id="gear"><span id="gW"></span><span id="gI"></span></div></div>
   <div id="padL"></div><div id="stick"><i id="knob"></i></div>
   <div id="btns">
     <button class="btn atk" data-k="atk" aria-label="攻撃"><svg viewBox="0 0 48 48" id="atkI"></svg><em>攻撃</em><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg></button>
     <button class="btn jmp" data-k="jump" aria-label="ジャンプ"><svg viewBox="0 0 48 48" id="jmpI"></svg><em id="jmpL">ジャンプ</em></button>
     <button class="btn ddg" data-k="dodge" aria-label="回避"><svg viewBox="0 0 48 48"><path d="M10 30c4-12 16-17 26-11M36 10v10H26"/><path d="M12 38h14"/></svg><em>回避</em></button>
-    <button class="btn use" data-k="use" aria-label="道具を使う"><svg viewBox="0 0 48 48" id="useI"></svg><em id="useL"></em><u id="useN"></u></button>
+    <button class="btn use" data-k="use" aria-label="道具を使う"><svg viewBox="0 0 48 48" id="useI"></svg><em id="useL"></em><u id="useN"></u><svg class="ring mp" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg></button>
+    <button class="btn ult" data-k="ult" aria-label="奥義"><svg viewBox="0 0 48 48" id="ultI"></svg><em>奥義</em><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg></button>
     <button class="btn pick" data-k="pick" aria-label="拾う" hidden><span id="pickL"></span></button>
   </div>
   <div id="edge"></div>

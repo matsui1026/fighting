@@ -1,0 +1,21 @@
+// Arena mode screens: choosing a school of magic, the tournament and its bracket, results.
+import {SCHOOLS,SK} from '../sim/spells.js'; import {STAGES} from '../sim/arena.js';
+export const SI={ fire:'<path d="M24 5c2 8-9 12-9 23a9.5 9.5 0 0 0 19 0c0-5-3-7-3-12-3 2-4 4-4 7-4-4-5-10-3-18z"/>', ice:'<path d="M24 5v38M7.5 14.5l33 19M40.5 14.5l-33 19M18 8l6 5 6-5M18 40l6-5 6 5"/>', bolt:'<path d="M28 4 11 27h11l-3 17 18-24H25z"/>', wind:'<path d="M5 18h24c8 0 8-11 0-11-4 0-5 3-5 5M5 26h33c8 0 7 12-1 12-4 0-5-3-5-5M5 34h16"/>', light:'<path d="M24 14a10 10 0 1 0 .1 0M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/>', dark:'<path d="M33 7a18 18 0 1 0 8 24A15 15 0 0 1 33 7zM30 20l2 4 4 1-3 3 1 5-4-3"/>', ult:'<path d="M24 4l5 13 14 1-11 9 4 14-12-8-12 8 4-14L5 18l14-1z"/>' };
+export const ico=(k,s=24)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${SI[k]}</svg>`;
+export const RIVALS=[
+  {name:'カガリ',sch:'fire',color:'#c9402a',fem:1,say:'近づいて燃やしにくる。離れて撃ち合うと楽になる。'},
+  {name:'ユキノ',sch:'ice',color:'#5fb3a5',fem:1,say:'凍らせてから間合いを詰めてくる。地を走る氷は横へ避けよう。'},
+  {name:'ライゾウ',sch:'bolt',color:'#d8a31a',fem:0,say:'電撃は必ず当たる。ただし、離れていれば届かない。'},
+  {name:'ハヤテ',sch:'wind',color:'#3f8457',fem:0,say:'場外へ押し出しにくる。縁に立たないこと。'},
+  {name:'ミコト',sch:'light',color:'#e9e6dc',fem:1,say:'遠くからの狙撃が得意。障害物を盾にして近づこう。'},
+  {name:'クロウ',sch:'dark',color:'#6b4a8f',fem:0,say:'弾が追ってくる。引きつけてから回避しよう。'},
+  {name:'ゼン',sch:'',color:'#2f3a45',fem:0,boss:1,say:'前回の覇者。隙が少ない。奥義をためて臨みたい。'} ];
+export const ROUND=['準々決勝','準決勝','決勝'], CSTAGE=['dome','colosseum','dome'];
+const mix=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+export function newCup(sch){ const o=mix([0,1,2,3,4,5]); const z={...RIVALS[6],sch:SK[Math.random()*6|0]}; const list=[...RIVALS.slice(0,6),z]; return {sch,list,r:0,w:[[-1,o[0],o[1],o[2],o[3],o[4],6,o[5]]],done:0}; }
+export const foeOf=c=>c.list[c.w[c.r][1]];
+export function advance(c){ const a=c.w[c.r],n=[]; for(let i=0;i<a.length;i+=2){ const [p,q]=[a[i],a[i+1]]; n.push(p<0?p:p===6||q===6?(Math.random()<.9?6:p===6?q:p):Math.random()<.5?p:q); } c.w.push(n); c.r++; if(c.r>2) c.done=1; }
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export function bracket(c,name){ const X=[8,118,222,318],H=300,row=(r,i)=>{ const n=8>>r,h=H/n; return h*(i+.5); }; let g='',l=''; for(let r=0;r<4;r++){ const n=8>>r; for(let i=0;i<n;i++){ const id=c.w[r]?.[i],y=row(r,i),me=id===-1,p=id===undefined?null:me?{name,sch:c.sch}:c.list[id],lost=p&&c.w[r+1]&&!c.w[r+1].includes(id); if(r<3){ const y2=row(r+1,i>>1),won=c.w[r+1]&&c.w[r+1][i>>1]===id&&p; l+=`<path class="${won?(me?'mw':'w'):''}" d="M${X[r]+(r?66:84)} ${y}H${X[r+1]-13}V${y2}h7"/>`; } if(p) g+=`<g opacity="${lost?.42:1}"><circle cx="${X[r]+4}" cy="${y}" r="5" fill="${SCHOOLS[p.sch].col}"/><text x="${X[r]+14}" y="${y+5}" class="${me?'me':''}" ${p.name.length>5?`textLength="${r?52:70}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(p.name)}</text></g>`; else g+=`<circle cx="${X[r]+4}" cy="${y}" r="4" class="e"/>`; } } return `<svg class="bk" viewBox="0 0 392 ${H}" role="img" aria-label="勝ち上がり表"><g class="l">${l}</g>${g}</svg>`; }
+export const cupSheet=(c,name)=>{ const f=foeOf(c),s=SCHOOLS[f.sch]; return `<h2>魔闘祭　${ROUND[c.r]}</h2>${bracket(c,name)}<div class="vs" style="--sc:${s.col}"><span class="em">${ico(f.sch,30)}</span><p><b>${f.name}</b>（${s.name}の使い手）<br>${f.say}</p></div><p class="cr">会場は${STAGES[CSTAGE[c.r]].name}。先に2回撃墜すれば勝ち。</p><div class="row"><button class="bt" data-a="title">やめる</button><button class="go" data-a="fight">試合へ</button></div>`; };
+export function schoolSheet(cur,o){ const s=SCHOOLS[cur]; return `<h2>${o.head}</h2><div class="sch" role="group" aria-label="魔法の属性">${SK.map(k=>`<button data-a="sch" data-v="${k}" style="--sc:${SCHOOLS[k].col}" aria-pressed="${k===cur}">${ico(k,28)}<span>${SCHOOLS[k].name}</span></button>`).join('')}</div><div class="sp" style="--sc:${s.col}"><p class="ld">${s.lead}</p><dl>${[['短く押す',s.tap],['長押し',s.heavy],['奥義',s.ult]].map(([a,n],i)=>`<div><dt>${a}</dt><dd><b>${n}</b>${s.d[i]}</dd></div>`).join('')}</dl></div>${o.extra||''}<div class="row">${o.btns}</div>`; }
